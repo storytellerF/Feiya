@@ -10,8 +10,8 @@
     "pretest": "npm run build"
   },
   "devDependencies": {
-    "playwright": "1.65.1",
-    "ws": "8.23.0",
+    "playwright": "1.65.2",
+    "ws": "8.23.1",
     "esbuild": "0.28.2"
   },
   "engines": {
