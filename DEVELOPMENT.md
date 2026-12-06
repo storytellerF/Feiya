@@ -8,7 +8,9 @@
 ./gradlew :app:lintDebug
 ```
 
-定位 Gradle 弃用项时，为构建添加 `--warning-mode all` 和 `-Dorg.gradle.deprecation.trace=true`（PowerShell 中为后者加引号）。项目已迁移废弃的 Groovy 仓库 URL 赋值方式。AGP 9.4.1 仍在 `BasePlugin.createAndroidJdkImageConfiguration` 调用 `Configuration.setVisible`，Gradle 计划在 11 移除。这是插件警告，不是项目脚本调用。升级 AGP 时重新检查；保留警告，不屏蔽诊断。
+Windows PowerShell 中使用 `.\gradlew.bat`。`assembleDebug` 生成的 APK 位于 `app/build/outputs/apk/debug/`。
+
+定位 Gradle 弃用项时，为构建添加 `--warning-mode all` 和 `-Dorg.gradle.deprecation.trace=true`（PowerShell 中为后者加引号）。保留警告输出，并根据调用栈确认警告来自项目脚本还是插件。
 
 系统栏使用 AndroidX `enableEdgeToEdge`，图标外观随 `AppTheme`，按钮导航使用平台对比度保护。剪贴板写入在 composition 管理的协程作用域中使用 `LocalClipboard.setClipEntry`。JVM Compose 测试覆盖消息／二维码链接复制内容和系统栏图标变化；发布前还应在设备上目视检查二维码链接复制和手势／按钮导航。
 
@@ -66,9 +68,11 @@ Robolectric Compose 测试在本地使用 Android 资源，验证任务更新和
 
 本地测试覆盖偏好持久化、Host 错误／取消、开关渲染、启动条件、超时和拒绝启动的清理、manifest receiver 投递，以及没有通知权限时的前台提升。实际重启与厂商自启动限制需要设备测试，在此环境仍未验证。
 
-## CI Gradle 缓存
+## CI 与发布
 
-PR 测试和 main 发布构建使用同一固定版本的 `gradle/actions/setup-gradle`，设置 `cache-provider: enhanced`。保持两个工作流一致，不再并用 `setup-java` Gradle 缓存或其他 Gradle User Home 缓存。构建继续使用 `./gradlew`，由 Wrapper 定义 Gradle 版本。
+[测试工作流](.github/workflows/test.yml) 在面向 `main` 的 PR 上运行。[发布工作流](.github/workflows/release.yml) 在推送 `main` 后构建签名 Alpha APK，供下载的 `Alpha APK` 位于该次 Actions 运行的 Artifacts 中。发布 GitHub Release 后，工作流构建签名 Release APK，并将其上传到该 Release 的附件。
+
+两个工作流使用同一固定版本的 `gradle/actions/setup-gradle`，设置 `cache-provider: enhanced`。保持两个工作流一致，不再并用 `setup-java` Gradle 缓存或其他 Gradle User Home 缓存。构建继续使用 `./gradlew`，由 Wrapper 定义 Gradle 版本。
 
 action 默认仅在默认分支写缓存；PR 只恢复兼容的默认分支条目，不写自身缓存。评估缓存变化时，检查 setup-gradle 日志与作业摘要中的恢复条目，并比较冷／热耗时、传输量和仓库缓存存储。构建成功本身不能证明缓存已复用或性能提升。
 
