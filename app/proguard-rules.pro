@@ -206,15 +206,34 @@
 
 -dontwarn com.sun.nio.file.SensitivityWatchEventModifier
 
-# Netty 4.2.17: optional desktop JFR instrumentation. PlatformDependent catches
+# Netty's optional desktop JFR instrumentation. PlatformDependent catches
 # missing JFR support and disables events on Android.
 -dontwarn jdk.jfr.Category
 -dontwarn jdk.jfr.Description
 -dontwarn jdk.jfr.Enabled
 -dontwarn jdk.jfr.Event
 -dontwarn jdk.jfr.FlightRecorder
+-dontwarn jdk.jfr.FlightRecorderListener
 -dontwarn jdk.jfr.Label
 -dontwarn jdk.jfr.Name
+-dontwarn jdk.jfr.Registered
+
+# PlatformDependent skips the Java 24+ foreign-memory cleaner on Android.
+-dontwarn java.lang.Module
+-dontwarn java.lang.foreign.AddressLayout
+-dontwarn java.lang.foreign.Arena
+-dontwarn java.lang.foreign.FunctionDescriptor
+-dontwarn java.lang.foreign.Linker
+-dontwarn java.lang.foreign.Linker$Option
+-dontwarn java.lang.foreign.MemoryLayout
+-dontwarn java.lang.foreign.MemorySegment
+-dontwarn java.lang.foreign.SymbolLookup
+-dontwarn java.lang.foreign.ValueLayout
+-dontwarn java.lang.foreign.ValueLayout$OfLong
+
+# Netty reports Java 6 on Android, so DefaultChannelId skips ProcessHandle
+# and can resolve the PID through android.os.Process.myPid().
+-dontwarn java.lang.ProcessHandle
 
 # Netty TLS certificate-error diagnostics use desktop LDAP name parsers.
 # Feiya's Netty listeners use plain HTTP; revisit if TLS listeners are introduced.
