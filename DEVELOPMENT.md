@@ -80,7 +80,7 @@ action 默认仅在默认分支写缓存；PR 只恢复兼容的默认分支条�
 
 PR CI 除测试外，还在没有签名机密的情况下组装 Alpha 与 Release，再为一次性 APK 副本签名，在 Android 16 / API 36 x86_64 模拟器验证 HTTP 启动和 WebSocket echo。绝不使用生产签名密钥。Debug 不运行 R8，无法发现这些变体的缺失类失败。本地未提供 release 签名环境变量时生成未签名 APK。
 
-Netty 4.2.17 引用桌面专用 JFR 类和 LDAP 名称解析器。`app/proguard-rules.pro` 中范围很小的 `-dontwarn` 仅覆盖报告的类：Netty 在运行时检测 JFR 不可用；LDAP 引用属于 Feiya 普通 HTTP Netty 监听器未使用的 TLS 证书错误诊断。这些规则不向 Android 添加桌面 API，也不禁用证书验证。升级 Netty 或增加 TLS 监听器时重新检查，不要压制全部 R8 警告。
+Ktor 3.6.2 引入的 Netty 4.2.20.Final 引用桌面专用的 JFR、进程 ID、外部内存和 LDAP API。`app/proguard-rules.pro` 中的 `-dontwarn` 仅覆盖 R8 报告的具体类。Netty 在 Android 上检测到 JFR 不可用后禁用事件记录，跳过 Java 24 的外部内存清理器，并可通过 `android.os.Process.myPid()` 获取进程 ID。LDAP 引用属于 TLS 证书错误诊断，Feiya 的 Netty 监听器使用普通 HTTP。升级 Netty 或增加 TLS 监听器时重新核对这些规则和对应的运行时路径。
 
 Netty 的 `ReflectiveChannelFactory` 调用 Channel 的公开无参构造函数。对实际使用的 `io.netty.channel` 实现保留这些构造函数；`-dontwarn` 不会保留反射入口。类名和无关成员仍可优化。仅组装成功不能证明压缩应用能启动。`ResourceLeakDetector.addExclusions` 也会在类初始化时检查声明的方法名，规则中须保留指定的分配器、泄漏感知 buffer 和引用计数工具方法；重命名或删除会导致初始化崩溃。Netty 并发跳表在 Android 上还会通过方法句柄解析 `acquireFenceFallback`，保留此方法供非 VarHandle 路径使用。字段更新器同样要求 `head`、`next`、`val` 和 `right` 保留原名称、类型和 volatile 属性。R8 无法通过 Netty 类辅助方法推断目标，因此保留具体字段，而非全部 Netty 代码。Logback XML 配置也要求指定的 Logcat appender 和反射 bean／converter 成员，保留它们才能让压缩构建仍有服务器诊断。Netty 的 `TypeParameterMatcher` 遍历泛型父类签名，除 `Signature` 外还要保留其泛型 handler、codec、resolver 基类和子类的类结构。Ktor 在 WebSocket 升级时构造 `NettyDirectEncoder`，删除其 encoder 父类可能导致 HTTP 已启动但握手失败。也须保留 `@Sharable` handler 类，以及 `@Skip` 回调元数据和名称；Netty 反射检查它们，判断 handler 能否复用及哪些回调须运行。移除 `@Sharable` 会阻止后续连接安装共享 channel initializer。
 
