@@ -10,8 +10,8 @@
     "pretest": "npm run build"
   },
   "devDependencies": {
-    "playwright": "1.65.2",
-    "ws": "8.23.1",
+    "playwright": "1.66.0",
+    "ws": "8.23.3",
     "esbuild": "0.28.2"
   },
   "engines": {
@@ -19,6 +19,6 @@
   },
   "dependencies": {
     "@phosphor-icons/core": "2.1.1",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.1.0"
   }
 }
