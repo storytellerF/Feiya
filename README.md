@@ -1,7 +1,7 @@
 # Feiya
 
 [![Test](https://github.com/storytellerF/Feiya/actions/workflows/test.yml/badge.svg)](https://github.com/storytellerF/Feiya/actions/workflows/test.yml)
-[![Build](https://github.com/storytellerF/Feiya/actions/workflows/release.yml/badge.svg)](https://github.com/storytellerF/Feiya/actions/workflows/release.yml)
+[![Release](https://github.com/storytellerF/Feiya/actions/workflows/release.yml/badge.svg)](https://github.com/storytellerF/Feiya/actions/workflows/release.yml)
 
 Feiya 可在局域网共享文件与消息，也能将 Android 设备作为电脑的蓝牙键盘，提供文本发送和键盘设置所需的物理按键控制。
 

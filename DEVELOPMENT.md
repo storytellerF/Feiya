@@ -70,11 +70,11 @@ Robolectric Compose 测试在本地使用 Android 资源，验证任务更新和
 
 ## CI 与发布
 
-[测试工作流](.github/workflows/test.yml) 在面向 `main` 的 PR 上运行。[发布工作流](.github/workflows/release.yml) 在推送 `main` 后构建签名 Alpha APK，供下载的 `Alpha APK` 位于该次 Actions 运行的 Artifacts 中。发布 GitHub Release 后，工作流构建签名 Release APK，并将其上传到该 Release 的附件。
+[测试工作流](.github/workflows/test.yml) 在面向 `main` 的 PR 和 `main` 推送上运行。主分支通过测试后调用[共享构建](.github/workflows/build.yml)生成签名 Alpha APK，供下载的 `Alpha APK` 位于该次 Actions 运行的 Artifacts 中。发布 GitHub Release 后，[发布工作流](.github/workflows/release.yml)从标签重新构建签名 Release APK，并将其上传到该 Release 的附件。
 
-两个工作流使用同一固定版本的 `gradle/actions/setup-gradle`，设置 `cache-provider: enhanced`。保持两个工作流一致，不再并用 `setup-java` Gradle 缓存或其他 Gradle User Home 缓存。构建继续使用 `./gradlew`，由 Wrapper 定义 Gradle 版本。
+测试和共享构建使用同一固定版本的 `gradle/actions/setup-gradle`，设置 `cache-provider: enhanced`。保持两个工作流一致，不再并用 `setup-java` Gradle 缓存或其他 Gradle User Home 缓存。构建继续使用 `./gradlew`，由 Wrapper 定义 Gradle 版本。
 
-action 默认仅在默认分支写缓存；PR 只恢复兼容的默认分支条目，不写自身缓存。评估缓存变化时，检查 setup-gradle 日志与作业摘要中的恢复条目，并比较冷／热耗时、传输量和仓库缓存存储。构建成功本身不能证明缓存已复用或性能提升。
+只有主分支推送写缓存。PR 只恢复兼容条目，Release 不读写 Gradle 或 npm 的 Actions 缓存。评估缓存变化时，检查 setup-gradle 日志与作业摘要中的恢复条目，并比较冷／热耗时、传输量和仓库缓存存储。构建成功本身不能证明缓存已复用或性能提升。
 
 ## 压缩构建
 

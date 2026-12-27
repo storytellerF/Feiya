@@ -1,76 +1,31 @@
 name: Release
 
-permissions:
-  contents: write
-
 on:
   release:
     types: [published]
-  push:
-    branches: [ "main" ]
+
+permissions:
+  contents: read
 
 env:
   RELEASE_TAG: ${{ github.event.release.tag_name }}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: web/.nvmrc
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: enhanced
-
-      - name: Decode signing key
-        run: |
-          mkdir -p app/build/signing
-          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > app/build/signing/signing_key.jks
-
-      - name: Build APK
-        run: ./gradlew ${{ (github.event_name == 'release') && 'assembleRelease' || 'assembleAlpha' }}
-        env:
-          storyteller_f_sign_path: app/build/signing/signing_key.jks
-          storyteller_f_sign_alias: ${{ secrets.ALIAS }}
-          storyteller_f_sign_store_password: ${{ secrets.STORE_PASSWORD }}
-          storyteller_f_sign_key_password: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Verify packaged web resources
-        run: python3 scripts/check-web-apk.py web/dist app/build/outputs/apk/*/*.apk
-
-      - name: Upload artifact
-        if: "!(github.event_name == 'release')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Alpha APK
-          path: app/build/outputs/apk/alpha/*.apk
-
-      - name: Upload release APK
-        if: (github.event_name == 'release')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: feiya-release
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      use-cache: false
+    secrets:
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
 
   release:
     name: Upload release assets
     needs: build
-    if: (github.event_name == 'release')
     runs-on: ubuntu-latest
     permissions:
       contents: write
