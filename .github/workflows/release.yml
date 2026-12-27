@@ -15,8 +15,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
-    with:
-      use-cache: false
     secrets:
       ALIAS: ${{ secrets.ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
