@@ -1,0 +1,23 @@
+name: Main build
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/test.yml
+
+  package:
+    needs: checks
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    secrets:
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}

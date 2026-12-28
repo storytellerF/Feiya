@@ -1,10 +1,9 @@
 name: Test
 
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_call:
 
 jobs:
   test:
@@ -58,7 +57,7 @@ jobs:
       - name: Run tests
         run: ./gradlew test
 
-      # PR builds do not need the upstream signing secrets. Exercise R8 as well as tests.
+      # Exercise R8 with unsigned builds.
       - name: Build minified APKs
         run: ./gradlew :app:assembleAlpha :app:assembleRelease
 
@@ -102,15 +101,3 @@ jobs:
         with:
           path: ${{ steps.npm-dir.outputs.path }}
           key: ${{ steps.npm-cache.outputs.cache-primary-key }}
-
-  package:
-    needs: test
-    if: github.event_name == 'push'
-    uses: ./.github/workflows/build.yml
-    permissions:
-      contents: read
-    secrets:
-      ALIAS: ${{ secrets.ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
